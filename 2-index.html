@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal Session</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: radial-gradient(circle at 30% 10%, #141a2b, #07080c 65%);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .win {
+    width: min(880px, 100%); border-radius: 14px; overflow: hidden;
+    background: #0b0d14; border: 1px solid #1d2436;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  }
+  .head {
+    display: flex; align-items: center; gap: 8px; padding: 12px 14px;
+    background: #12151f; border-bottom: 1px solid #1d2436;
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .r { background: #ff5f57; } .y { background: #febc2e; } .g { background: #28c840; }
+  .title { margin-left: 10px; color: #7c88a8; font-size: 13px; }
+  .body { padding: 20px 22px 26px; font-size: 15px; line-height: 1.7; min-height: 320px; }
+  .line { white-space: pre-wrap; word-break: break-word; }
+  .prompt { color: #57d38c; }
+  .path { color: #6fa8ff; }
+  .cmd { color: #e8ecf6; }
+  .ok { color: #57d38c; }
+  .warn { color: #f0b429; }
+  .dim { color: #6d7a99; }
+  .cursor { display: inline-block; width: 9px; height: 18px; background: #57d38c; vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="head">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="title">amer@studio — zsh — 80×24</span>
+  </div>
+  <div class="body" id="out"></div>
+</div>
+<script>
+const out = document.getElementById('out');
+const script = [
+  { t: 'p', c: 'git status' },
+  { t: 'o', h: 'On branch <span class="path">main</span>' },
+  { t: 'o', h: 'Your branch is up to date with <span class="path">origin/main</span>.' },
+  { t: 'o', h: '' },
+  { t: 'o', h: 'Changes not staged for commit:' },
+  { t: 'o', h: '  <span class="warn">modified:</span>   src/App.tsx' },
+  { t: 'o', h: '  <span class="warn">modified:</span>   src/style.css' },
+  { t: 'p', c: 'git add -A && git commit -m "rebuild: particle text scene"' },
+  { t: 'o', h: '[main 9f3c1ab] rebuild: particle text scene' },
+  { t: 'o', h: ' 2 files changed, 148 insertions(+), 12 deletions(-)' },
+  { t: 'p', c: 'npm run build' },
+  { t: 'o', h: 'vite v5.4.2 building for production...' },
+  { t: 'o', h: '<span class="ok">✓ 42 modules transformed.</span>' },
+  { t: 'o', h: 'dist/index.html   0.61 kB │ gzip: 0.38 kB' },
+  { t: 'o', h: 'dist/assets/index-8d2f1c.js  51.20 kB │ gzip: 18.44 kB' },
+  { t: 'o', h: '<span class="ok">✓ built in 1.24s</span>' },
+  { t: 'p', c: 'git push origin main' },
+  { t: 'o', h: 'Enumerating objects: 9, done.' },
+  { t: 'o', h: 'To github.com:amerkarim114-hab/reels.git' },
+  { t: 'o', h: '   <span class="path">4a1d90e..9f3c1ab</span>  main -> main' },
+  { t: 'o', h: '<span class="dim">done in 1.8s</span>' }
+];
+
+let i = 0;
+function promptLine(cmd) {
+  const d = document.createElement('div');
+  d.className = 'line';
+  d.innerHTML = '<span class="prompt">➜</span> <span class="path">~/reels</span> <span class="cmd"></span><span class="cursor"></span>';
+  out.appendChild(d);
+  const span = d.querySelector('.cmd');
+  const cur = d.querySelector('.cursor');
+  let k = 0;
+  const tick = setInterval(() => {
+    span.textContent = cmd.slice(0, ++k);
+    if (k >= cmd.length) { clearInterval(tick); cur.remove(); next(); }
+  }, 42);
+}
+
+function next() {
+  if (i >= script.length) {
+    setTimeout(() => { out.innerHTML = ''; i = 0; next(); }, 2600);
+    return;
+  }
+  const step = script[i++];
+  if (step.t === 'p') { setTimeout(() => promptLine(step.c), 320); return; }
+  const d = document.createElement('div');
+  d.className = 'line';
+  d.innerHTML = step.h || '&nbsp;';
+  out.appendChild(d);
+  setTimeout(next, step.h ? 190 : 60);
+}
+next();
+</script>
+</body>
+</html>
